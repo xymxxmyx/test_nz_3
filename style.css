@@ -6871,6 +6871,7 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#input-area:not(.hidden)) 
 .screen.active .mode-grid .menu-btn:nth-child(5),
 .screen.active .category-grid .menu-btn:nth-child(5) { animation-delay: 0.54s; }
 .screen.active .mode-grid .menu-btn:nth-child(6) { animation-delay: 0.64s; }
+.screen.active .mode-grid .menu-btn:nth-child(7) { animation-delay: 0.74s; }
 .screen.active .category-grid .menu-btn:nth-child(6) { animation-delay: 0.64s; }
 .screen.active .category-grid .menu-btn:nth-child(7) { animation-delay: 0.74s; }
 .screen.active .category-grid .menu-btn:nth-child(8) { animation-delay: 0.84s; }
@@ -12605,6 +12606,81 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#search-area:not(.hidden))
 }
 
 
+/* === Пары: плазменное появление/исчезновение как в «5 в 1» === */
+/* Обёртка нужна только как контейнер для canvas — стили .battle-table снимаем. */
+#pairs-area .pairs-table {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: block !important;
+    overflow: visible !important;
+}
+#pairs-area .pairs-table::before { display: none !important; }
+#pairs-area .player-appear-fx {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 58;
+    pointer-events: none;
+}
+/* Карты получают классы option-card/card-inner для движков плазмы —
+   нейтрализуем глобальные стили .option-card (opacity:0, tarotDeal, margin). */
+#pairs-area .pair-card.option-card {
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    opacity: 1 !important;
+    animation: none !important;
+    filter: drop-shadow(0 calc(3px * var(--ui-fit, 1)) calc(6px * var(--ui-fit, 1)) rgba(0, 0, 0, 0.55)) !important;
+}
+/* Класс card-inner нужен только движку плазмы. Глобальные стили .card-inner
+   (padding 18px/16px, gap 12px, градиент, скругление) меняли размер и вид
+   карты — полностью снимаем их, оставляя原来的 переворот. */
+#pairs-area .pair-inner.card-inner {
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    background: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1) !important;
+}
+#pairs-area .pair-card.option-card:not(.flipped):hover .pair-inner,
+#pairs-area .pair-card.option-card:not(.flipped):active .pair-inner {
+    transform: none !important;
+}
+/* Тот же класс plasma-deal, что навешивает PlayerPlasmaAppear в «5 в 1». */
+[data-theme="plush"] #pairs-area #pairs-grid.plasma-deal .pair-card {
+    animation-name: fanPlasmaDeal !important;
+    animation-duration: 0.55s !important;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    animation-fill-mode: both !important;
+    animation-delay: calc(0.05s + var(--i, 0) * 0.05s) !important;
+}
+body.tg-mini-app[data-theme="plush"] #pairs-area #pairs-grid.plasma-deal .pair-card {
+    animation-name: fanPlasmaDealMobile !important;
+}
+/* После плазмы найденная пара остаётся скрытой, но держит место в сетке. */
+#pairs-area .pair-card.played-out {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
 /* Появление карт и анимированный переворот при показе/сокрытии. */
 @keyframes pairsDealIn {
     0%   { opacity: 0; transform: translateY(-70px) rotateX(75deg) scale(0.78); }
@@ -12710,7 +12786,7 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#search-area:not(.hidden))
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: calc(6px * var(--ui-fit, 1));
+    gap: calc(2px * var(--ui-fit, 1));
     width: 100%;
     height: 100%;
     border-radius: calc(6px * var(--ui-fit, 1));
@@ -12726,7 +12802,7 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#search-area:not(.hidden))
     line-height: 1.25;
     text-shadow: 2px 2px 0 #3a2140;
 }
-#anagram-area .ag-suit { position: relative; z-index: 1; color: #ffd79a; font-size: calc(16px * var(--ui-fit, 1)); text-shadow: 0 0 10px rgba(255, 215, 154, 0.8); }
+#anagram-area .ag-suit { position: relative; z-index: 1; color: #ffd79a; font-size: calc(12px * var(--ui-fit, 1)); text-shadow: 0 0 10px rgba(255, 215, 154, 0.8); }
 #anagram-area .ag-suit img.ico-png { height: 1em; vertical-align: -0.12em; box-shadow: none; }
 #anagram-area .ag-key .stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
 #anagram-area .ag-key .star {
@@ -12778,6 +12854,8 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#search-area:not(.hidden))
 
 
 /* Tochnaya kopiia uslovii PlayerPlasmaAppear dlia anagrammy. */
+/* Стол убран: анаграмма — просто карты на фоне экрана. Масштаб карт
+   при этом остаётся нормальным (0.933), а не падает до 0.45. */
 #anagram-area .ag-table {
     position: relative !important;
     width: 100% !important;
@@ -12785,14 +12863,16 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#search-area:not(.hidden))
     max-height: none !important;
     min-height: 0 !important;
     padding: 0 !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     gap: 0 !important;
     background: none !important;
     border: 0 !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     display: block !important;
     overflow: visible !important;
 }
+#anagram-area .ag-table::before { display: none !important; }
 #anagram-area .ag-key.option-card {
     width: calc(64px * var(--ui-fit, 1)) !important;
     height: auto !important;
@@ -12805,6 +12885,19 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#search-area:not(.hidden))
     opacity: 1 !important;
     animation: none !important;
     filter: drop-shadow(0 calc(3px * var(--ui-fit, 1)) calc(6px * var(--ui-fit, 1)) rgba(0, 0, 0, 0.55)) !important;
+}
+/* В «5 в 1» плазменное появление идёт вместе с раздачей карт
+   (plasma-deal -> fanPlasmaDeal). У анаграммы тот же класс навешивает
+   PlayerPlasmaAppear.prepare(), но селектор был привязан к #battle-area. */
+[data-theme="plush"] #anagram-area #ag-letters.plasma-deal .ag-key {
+    animation-name: fanPlasmaDeal !important;
+    animation-duration: 0.55s !important;
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    animation-fill-mode: both !important;
+    animation-delay: calc(0.05s + var(--i, 0) * 0.05s) !important;
+}
+body.tg-mini-app[data-theme="plush"] #anagram-area #ag-letters.plasma-deal .ag-key {
+    animation-name: fanPlasmaDealMobile !important;
 }
 #anagram-area .player-appear-fx {
     position: absolute;

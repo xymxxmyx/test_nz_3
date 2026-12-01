@@ -1600,8 +1600,12 @@ let dictBuildToken = 0;
         // «5 в 1»: без скролла поле должно влезать даже на коротких
         // телефонах, поэтому разрешаем стражу ужимать масштаб до 0.38.
         const battleArea = document.getElementById("battle-area");
+        const anagramArea = document.getElementById("anagram-area");
+        // Анаграмма сама укладывается в проём (два ряда карт) — страж не дол-
+        // жен ужимать её до 0.45, иначе карты становятся 29px вместо 60px.
+        const isAnagram = screenId === "game-screen" && anagramArea && !anagramArea.classList.contains("hidden");
         const minFit = (screenId === "game-screen" && battleArea && !battleArea.classList.contains("hidden")) ? 0.38 : 0.55;
-        while (shrinkable && guard++ < 14 && sc.scrollHeight > sc.clientHeight + 2 && fit > minFit) {
+        while (shrinkable && !isAnagram && guard++ < 14 && sc.scrollHeight > sc.clientHeight + 2 && fit > minFit) {
             fit = Math.max(minFit, fit - 0.04);
             applyFit(fit);
         }
@@ -8969,29 +8973,48 @@ function wsBuildGrid() {
     wsGrid = [];
     for (let r = 0; r < wsRows; r++) wsGrid.push(new Array(WS_COLS).fill(""));
     const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
-    wsTargets.forEach(word => {
+    function wsCanPlace(word, r, c, d) {
+        const er = r + d[0] * (word.length - 1);
+        const ec = c + d[1] * (word.length - 1);
+        if (er < 0 || ec < 0 || er >= wsRows || ec >= WS_COLS) return false;
+        for (let i = 0; i < word.length; i++) {
+            const cur = wsGrid[r + d[0] * i][c + d[1] * i];
+            if (cur && cur !== word[i]) return false;
+        }
+        return true;
+    }
+    function wsDoPlace(word, r, c, d) {
+        const cells = [];
+        for (let i = 0; i < word.length; i++) {
+            const rr = r + d[0] * i, cc = c + d[1] * i;
+            wsGrid[rr][cc] = word[i];
+            cells.push({ r: rr, c: cc });
+        }
+        wsWordPos[word] = cells;
+    }
+    function wsTryPlace(word) {
         for (let attempt = 0; attempt < 120; attempt++) {
             const d = dirs[Math.floor(Math.random() * dirs.length)];
             const r = Math.floor(Math.random() * wsRows);
             const c = Math.floor(Math.random() * WS_COLS);
-            const er = r + d[0] * (word.length - 1);
-            const ec = c + d[1] * (word.length - 1);
-            if (er < 0 || ec < 0 || er >= wsRows || ec >= WS_COLS) continue;
-            let ok = true;
-            for (let i = 0; i < word.length; i++) {
-                const cur = wsGrid[r + d[0] * i][c + d[1] * i];
-                if (cur && cur !== word[i]) { ok = false; break; }
-            }
-            if (!ok) continue;
-            const cells = [];
-            for (let i = 0; i < word.length; i++) {
-                wsGrid[r + d[0] * i][c + d[1] * i] = word[i];
-                cells.push({ r: r + d[0] * i, c: c + d[1] * i });
-            }
-            wsWordPos[word] = cells;
-            return;
+            if (!wsCanPlace(word, r, c, d)) continue;
+            wsDoPlace(word, r, c, d);
+            return true;
         }
-    });
+        // Систематический фолбэк: если случайные попытки не нашли место,
+        // перебираем все позиции/направления, чтобы слово точно попало в сетку.
+        for (let r = 0; r < wsRows; r++) {
+            for (let c = 0; c < WS_COLS; c++) {
+                for (let di = 0; di < dirs.length; di++) {
+                    if (!wsCanPlace(word, r, c, dirs[di])) continue;
+                    wsDoPlace(word, r, c, dirs[di]);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    wsTargets = wsTargets.filter(word => wsTryPlace(word));
     for (let r = 0; r < wsRows; r++) {
         for (let c = 0; c < WS_COLS; c++) {
             if (!wsGrid[r][c]) wsGrid[r][c] = (typeof isJa === "function" && isJa()) ? WS_KANA[Math.floor(Math.random() * WS_KANA.length)] : String.fromCharCode(65 + Math.floor(Math.random() * 26));
@@ -9333,10 +9356,11 @@ function pairsRender() {
     g.innerHTML = "";
     pairsCards.forEach((c, i) => {
         const b = document.createElement("button");
-        b.className = "pair-card pair-enter";
+        b.className = "pair-card option-card";
+        b.style.setProperty("--fan-rot", "0deg");
         b.style.setProperty("--i", i);
         b.type = "button";
-        b.innerHTML = '<span class="pair-inner">' +
+        b.innerHTML = '<span class="pair-inner card-inner">' +
             '<span class="pair-face pair-front">' +
                 '<span class="stars">' + pairsStars() + '</span>' +
                 '<span class="pair-suit"><img class="ico-png" src="UI/ICON/ROMB.webp" alt=""></span>' +
@@ -9350,6 +9374,15 @@ function pairsRender() {
     });
     pairsUpdate();
     pairsFitText();
+    // Плазменное появление — тот же PlayerPlasmaAppear, что в «5 в 1».
+    setTimeout(() => {
+        if (state.playMode !== "pairs" || !g.isConnected) return;
+        if (typeof PlayerPlasmaAppear !== "undefined" && PlayerPlasmaAppear.prepare(g)) {
+            PlayerPlasmaAppear.start();
+        } else {
+            g.querySelectorAll(".pair-card").forEach(c => c.classList.add("pair-enter"));
+        }
+    }, 60);
 }
 
 function pairsFitText() {
@@ -9390,6 +9423,75 @@ function pairsLoseHeart() {
     return false;
 }
 
+// Дословная копия механизма из «5 в 1» (dissolvePlayerCard / agCheck):
+// каждая карта растворяется в отдельном повёрнутом stage с canvas поверх неё.
+function pairsDissolveCards(cards, done) {
+    let pending = cards.length;
+    let finished = false;
+    function doneOne() {
+        if (--pending <= 0 && !finished) {
+            finished = true;
+            if (typeof done === "function") done();
+        }
+    }
+    cards.forEach(card => {
+        if (!card) { doneOne(); return; }
+        const visual = card.querySelector(".card-inner") || card;
+        const w = visual.offsetWidth;
+        const h = visual.offsetHeight;
+        const src = visual.getBoundingClientRect();
+        if (w < 20 || h < 20 || !src.width) { card.classList.add("played-out"); doneOne(); return; }
+        let angle = 0;
+        const tr = getComputedStyle(card).transform;
+        const m = tr && tr !== "none" ? tr.match(/^matrix\(([^)]+)\)$/) : null;
+        if (m) {
+            const p = m[1].split(",").map(parseFloat);
+            if (p.length >= 2) angle = Math.atan2(p[1], p[0]);
+        }
+        const pad = 54;
+        const stageW = w + pad * 2;
+        const stageH = h + pad * 2;
+        const stage = document.createElement("div");
+        stage.className = "player-dissolve-stage";
+        stage.style.width = stageW + "px";
+        stage.style.height = stageH + "px";
+        stage.style.left = (src.left + src.width / 2 - stageW / 2) + "px";
+        stage.style.top = (src.top + src.height / 2 - stageH / 2) + "px";
+        stage.style.transform = "rotate(" + angle + "rad)";
+        const canvas = document.createElement("canvas");
+        canvas.className = "player-dissolve-fx";
+        stage.appendChild(canvas);
+        document.body.appendChild(stage);
+        let syncRaf = 0;
+        let syncAlive = true;
+        (function syncStage() {
+            if (!syncAlive || !stage.isConnected) { syncRaf = 0; return; }
+            const r = visual.getBoundingClientRect();
+            stage.style.left = (r.left + r.width / 2 - stageW / 2) + "px";
+            stage.style.top = (r.top + r.height / 2 - stageH / 2) + "px";
+            syncRaf = requestAnimationFrame(syncStage);
+        })();
+        let started = false;
+        try {
+            const inst = createPlasmaDissolve({ cardId: null, wrapSelector: null, frontSelector: null, canvasId: null });
+            started = inst.start(card, function () {
+                syncAlive = false;
+                if (syncRaf) { cancelAnimationFrame(syncRaf); syncRaf = 0; }
+                card.classList.add("played-out");
+                if (stage.parentElement) stage.remove();
+                doneOne();
+            }, { wrap: stage, front: visual, table: stage, canvas: canvas, local: true, pad: pad });
+        } catch (e) { started = false; }
+        if (!started) {
+            syncAlive = false;
+            if (syncRaf) { cancelAnimationFrame(syncRaf); syncRaf = 0; }
+            if (stage.parentElement) stage.remove();
+            card.classList.add("played-out");
+            doneOne();
+        }
+    });
+}
+
 function pairsClick(i) {
     if (pairsLock) return;
     const c = pairsCards[i];
@@ -9417,6 +9519,11 @@ function pairsClick(i) {
             } else if (fb) { fb.textContent = "КОМБО !"; fb.className = "feedback correct"; }
         } else if (fb) { fb.textContent = "ВЕРНО !"; fb.className = "feedback correct"; }
         pairsUpdate();
+        // Найденная пара растворяется плазмой, как карта в «5 в 1».
+        if (typeof pairsDissolveCards === "function") {
+            const els = document.querySelectorAll("#pairs-area .pair-card");
+            pairsDissolveCards([els[j], els[i]]);
+        }
         if (pairsMatched * 2 === pairsCards.length) {
             if (fb) fb.textContent = "РАУНД ЗАВЕРШЁН !";
             pairsLock = true;
@@ -9474,6 +9581,9 @@ function agStartRound() {
     const area = document.getElementById("anagram-area");
     if (!area) return;
     area.classList.remove("hidden");
+    // Пересчитываем масштаб при видимой анаграмме, иначе остаётся fit,
+    // унаследованный от боя (0.38–0.45) и карты получаются крошечными.
+    if (window.__refitScreenFit) window.__refitScreenFit("game-screen");
     const word = state.gameWords[state.currentWordIndex];
     if (!word) { showResults(); return; }
     if (typeof isJa === "function" && isJa()) {

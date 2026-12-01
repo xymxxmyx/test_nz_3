@@ -207,7 +207,7 @@
     })();
     </script>
 
-    <link rel="stylesheet" href="style.css?v=20261487">
+    <link rel="stylesheet" href="style.css?v=20261499">
 
     <!-- Шрифты с высоким приоритетом: иначе текст мигает системным шрифтом. -->
     <link rel="preload" as="font" type="font/ttf" href="UI/NihonZenoPlush-Regular.ttf" crossorigin fetchpriority="high">
@@ -892,7 +892,10 @@
                     <span class="pairs-free" id="pairs-free">Попытки: 5</span>
                 </div>
 
-                <div class="pairs-grid" id="pairs-grid"></div>
+                <div class="battle-table pairs-table" id="pairs-table">
+                    <canvas id="pairs-appear-fx" class="player-appear-fx" aria-hidden="true"></canvas>
+                    <div class="pairs-grid" id="pairs-grid"></div>
+                </div>
 
                 <p class="feedback" id="pairs-feedback"></p>
 
@@ -1452,7 +1455,7 @@
     (function () {
         var PHONE_W = 420, MIN_W = 560;
         if (window.self !== window.top || (window.innerWidth <= MIN_W && !/[?&#]tgmock=1([&#]|$)/.test(location.search + location.hash))) {
-            document.write('<script src="script.js?v=20261301"><\/script>');
+            document.write('<script src="script.js?v=20261304"><\/script>');
             return;
         }
         document.documentElement.style.setProperty('phone-w', PHONE_W + 'px');
