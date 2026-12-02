@@ -8139,16 +8139,33 @@ function restartLessonsTest() {
     const _mk = 13;
     const _ms = "GGGGGHHH"; // "JJJJJEEE" ^ 13
     const _mt = _ms.replace(/./g, ch => String.fromCharCode(ch.charCodeAt(0) ^ _mk));
+    // Тап-код для тем: 5 тапов по EN + 3 тапа по 日本語. XOR-маска (^11).
+    const _tk = 11;
+    const _ts = "NNNNNAAA"; // "EEEEEJJJ" ^ 11
+    const _tt = _ts.replace(/./g, ch => String.fromCharCode(ch.charCodeAt(0) ^ _tk));
     let tapCheatBuf = "";
+    let tapThemeBuf = "";
     document.addEventListener("click", (e) => {
         const pick = e.target && e.target.closest
             ? e.target.closest("#lang-pick-ja, #lang-pick-en") : null;
-        if (!pick || currentScreen !== "main-menu") { tapCheatBuf = ""; return; }
-        tapCheatBuf += pick.id === "lang-pick-ja" ? "J" : "E";
+        if (!pick || currentScreen !== "main-menu") { tapCheatBuf = ""; tapThemeBuf = ""; return; }
+        const ch = pick.id === "lang-pick-ja" ? "J" : "E";
+        tapCheatBuf += ch;
+        tapThemeBuf += ch;
         if (tapCheatBuf.length > _mt.length) tapCheatBuf = tapCheatBuf.slice(-_mt.length);
+        if (tapThemeBuf.length > _tt.length) tapThemeBuf = tapThemeBuf.slice(-_tt.length);
         if (tapCheatBuf === _mt) {
             tapCheatBuf = "";
             cheatMaxProgress();
+        }
+        if (tapThemeBuf === _tt) {
+            tapThemeBuf = "";
+            if (!themesUnlocked) {
+                themesUnlocked = true;
+                if (typeof applyMenuProgression === "function") applyMenuProgression();
+                pushToast("🔓", "Код принят", "Темы открыты");
+                if (typeof Sound !== "undefined" && Sound.correct) Sound.correct();
+            }
         }
     }, true);
 
