@@ -6602,8 +6602,8 @@ body #level-screen .category-grid .mode-pick.menu-wide .level-count {
     gap: calc(12px * var(--ui-fit, 1));
 }
 body[data-theme="plush"] .heart {
-    width: calc(25px * var(--ui-fit, 1));
-    height: calc(22px * var(--ui-fit, 1));
+    width: calc(24px * var(--ui-fit-base, var(--ui-fit, 1)));
+    height: calc(20px * var(--ui-fit-base, var(--ui-fit, 1)));
     background: url("UI/Serdce_aktiv.webp") no-repeat center / contain;
     filter: drop-shadow(0 calc(6px * var(--ui-fit, 1)) calc(16px * var(--ui-fit, 1)) rgba(24, 2, 40, 0.8));
 }
@@ -6619,8 +6619,8 @@ body[data-theme="plush"] .heart.breaking {
     animation: heartShake 0.4s ease;
 }
 .heart {
-    width: calc(22px * var(--ui-fit, 1));
-    height: calc(20px * var(--ui-fit, 1));
+    width: calc(24px * var(--ui-fit-base, var(--ui-fit, 1)));
+    height: calc(20px * var(--ui-fit-base, var(--ui-fit, 1)));
 }
 .progress-text {
     font-size: calc(12px * var(--ui-fit, 1));
@@ -7935,8 +7935,8 @@ body[data-theme="plush"] .player-zone .options.show {
 }
 
 body[data-theme="plush"] .heart {
-    width: calc(38px * var(--ui-fit, 1));
-    height: calc(34px * var(--ui-fit, 1));
+    width: calc(24px * var(--ui-fit-base, var(--ui-fit, 1)));
+    height: calc(20px * var(--ui-fit-base, var(--ui-fit, 1)));
 }
 
 /* ===== Р РЋР С›Р вЂ™Р СљР вЂўР РЋР СћР ВР СљР С›Р РЋР СћР В¬: Р вЂ”Р С’Р СџР С’Р РЋР СњР В«Р вЂў Р вЂ™Р С’Р В Р ВР С’Р СњР СћР В« =====
@@ -10104,14 +10104,10 @@ body.tg-mini-app[data-theme="plush"] #cards-area .hearts {
     overflow: visible;
 }
 
-/* Размер сердечек в карточках — как видно в «5 к 1»: там весь боевой экран
-   ужат стражем (fit ~0.56), и сердечки рисуются ~21×19px. База .heart здесь
-   (38×34×fit) держит полный масштаб, поэтому без жёсткого правила ряд в
-   карточках выглядел бы почти вдвое крупнее боя. 25×22×fit = мелкий вариант
-   из правила Serena (+ ЗАГОЛОВОК скрытого блока) — читается как сердечко «5 к 1». */
+/* Сердечки в «Собери предложение» — как в «5 к 1». */
 body.tg-mini-app[data-theme="plush"] #cards-area .hearts .heart {
-    width: calc(25px * var(--ui-fit, 1));
-    height: calc(22px * var(--ui-fit, 1));
+    width: calc(24px * var(--ui-fit-base, var(--ui-fit, 1)));
+    height: calc(20px * var(--ui-fit-base, var(--ui-fit, 1)));
 }
 
 body.tg-mini-app[data-theme="plush"] #cards-area #cards-label {
@@ -12043,10 +12039,10 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#input-area:not(.hidden)) 
     font-size: max(11px, min(calc(12px * var(--ui-fit-base, 1)), 12px)) !important;
 }
 
-/* Сердечки не зависят от сжатия экрана под клавиатуру. */
+/* Сердечки не зависят от сжатия экрана под клавиатуру — размер как в «5 к 1». */
 body.tg-mini-app[data-theme="plush"] #game-screen:has(#input-area:not(.hidden)) .hearts .heart {
-    width: max(32px, calc(38px * var(--ui-fit-base, 1))) !important;
-    height: max(29px, calc(34px * var(--ui-fit-base, 1))) !important;
+    width: calc(24px * var(--ui-fit-base, var(--ui-fit, 1))) !important;
+    height: calc(20px * var(--ui-fit-base, var(--ui-fit, 1))) !important;
 }
 body.tg-mini-app[data-theme="plush"] #game-screen:has(#input-area:not(.hidden)) .hearts {
     gap: max(8px, calc(8px * var(--ui-fit-base, 1))) !important;
@@ -12113,10 +12109,10 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#input-area:not(.hidden)) 
     top: 43px !important;
 }
 
-/* Сердечки в вводе слов — такого же размера, как в «Собери предложение». */
+/* Сердечки в вводе слов — как в «5 к 1». */
 body.tg-mini-app[data-theme="plush"] #game-screen:has(#input-area:not(.hidden)) #hearts .heart {
-    width: calc(25px * var(--ui-fit, 1)) !important;
-    height: calc(22px * var(--ui-fit, 1)) !important;
+    width: calc(24px * var(--ui-fit-base, var(--ui-fit, 1))) !important;
+    height: calc(20px * var(--ui-fit-base, var(--ui-fit, 1))) !important;
 }
 
 /* Сердечки в вводе слов опущены на 30px. */
@@ -12606,6 +12602,99 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#search-area:not(.hidden))
 }
 
 
+/* ===== Темы оформления: кнопка в меню и экран выбора ===== */
+#main-menu.active .menu-panel .menu-grid .menu-btn:nth-child(6) { animation-delay: 1.22s; }
+.screen.active .menu-grid .menu-btn:nth-child(6) { animation-delay: 1.22s; }
+
+#theme-screen:not(.hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+}
+#theme-screen .theme-sublabel {
+    margin: 0 0 calc(10px * var(--ui-fit, 1));
+    text-align: center;
+    font-size: clamp(11px, calc(13px * var(--ui-fit, 1)), 15px);
+    color: #e6d4ff;
+    letter-spacing: 1px;
+}
+#theme-screen .theme-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc(10px * var(--ui-fit, 1));
+    width: 100%;
+}
+#theme-screen .theme-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    box-sizing: border-box;
+    width: 100%;
+    padding: calc(10px * var(--ui-fit, 1));
+    margin: 0;
+    color: #fff6ea;
+    font-family: 'Nihon Zeno Plush', sans-serif;
+    text-align: center;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid rgba(255, 183, 197, 0.45);
+    border-radius: calc(12px * var(--ui-fit, 1));
+    background: rgba(20, 8, 34, 0.35);
+    -webkit-tap-highlight-color: transparent;
+}
+#theme-screen .theme-card:active { transform: scale(0.985); }
+#theme-screen .theme-card.active {
+    filter: drop-shadow(0 0 calc(10px * var(--ui-fit, 1)) rgba(255, 215, 154, 0.5));
+}
+/* Тема Christmas: новогодняя рамка вместо основной. */
+body[data-theme="christmas"] #top-frame {
+    background: url("UI/theme/NY/Ramka.webp") no-repeat center / 100% 100% !important;
+}
+body[data-theme="christmas"] .frame-overlay {
+    background: url("UI/theme/NY/Ramka.webp") no-repeat center / 100% 100% !important;
+}
+/* Подсвечиваем выбранную карточку темы. */
+#theme-screen .theme-card.selected {
+    filter: drop-shadow(0 0 calc(10px * var(--ui-fit, 1)) rgba(255, 215, 154, 0.5));
+}
+#theme-screen .theme-card.selected .theme-badge {
+    color: #4ade80;
+    border-color: #4ade80;
+}
+
+#theme-screen .theme-info {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2px * var(--ui-fit, 1));
+    margin-top: calc(8px * var(--ui-fit, 1));
+}
+#theme-screen .theme-title {
+    font-size: clamp(16px, calc(20px * var(--ui-fit, 1)), 24px);
+    font-weight: 800;
+    color: #ffd79a;
+    letter-spacing: 2px;
+}
+#theme-screen .theme-desc {
+    font-size: clamp(11px, calc(13px * var(--ui-fit, 1)), 15px);
+    color: #e6d4ff;
+}
+#theme-screen .theme-badge {
+    display: inline-block;
+    align-self: center;
+    margin-top: calc(8px * var(--ui-fit, 1));
+    padding: calc(5px * var(--ui-fit, 1)) calc(12px * var(--ui-fit, 1));
+    font-size: clamp(11px, calc(13px * var(--ui-fit, 1)), 15px);
+    color: #4ade80;
+    border: 2px solid #4ade80;
+    border-radius: calc(10px * var(--ui-fit, 1));
+}
+#theme-screen .theme-feedback {
+    margin: calc(10px * var(--ui-fit, 1)) 0 0;
+    text-align: center;
+    font-size: clamp(11px, calc(13px * var(--ui-fit, 1)), 15px);
+    color: #ffd79a;
+}
+
 /* === Пары: плазменное появление/исчезновение как в «5 в 1» === */
 /* Обёртка нужна только как контейнер для canvas — стили .battle-table снимаем. */
 #pairs-area .pairs-table {
@@ -12715,8 +12804,8 @@ body.tg-mini-app[data-theme="plush"] #pairs-area #pairs-grid.plasma-deal .pair-c
     margin: 0 !important;
 }
 #pairs-area .heart {
-    width: calc(24px * var(--ui-fit, 1));
-    height: calc(24px * var(--ui-fit, 1));
+    width: calc(24px * var(--ui-fit-base, var(--ui-fit, 1)));
+    height: calc(20px * var(--ui-fit-base, var(--ui-fit, 1)));
     display: inline-block;
     background: url("UI/Serdce_aktiv.webp") no-repeat center / 100% 100%;
 }

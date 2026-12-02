@@ -207,7 +207,7 @@
     })();
     </script>
 
-    <link rel="stylesheet" href="style.css?v=20261499">
+    <link rel="stylesheet" href="style.css?v=20261507">
 
     <!-- Шрифты с высоким приоритетом: иначе текст мигает системным шрифтом. -->
     <link rel="preload" as="font" type="font/ttf" href="UI/NihonZenoPlush-Regular.ttf" crossorigin fetchpriority="high">
@@ -495,6 +495,7 @@
                 <button class="menu-btn" onclick="showProgress()"><img class="menu-ic" src="UI/extracted/progress icon.webp" alt=""> Прогресс</button>
                 <!-- <button class="menu-btn" onclick="showProgress()"><img class="menu-ic" src="UI/extracted/progress icon.webp" alt=""> Прогресс</button> -->
                 <button class="menu-btn" onclick="showSettings()"><img class="menu-ic" src="UI/extracted/settings icon.webp" alt=""> Настройки</button>
+                <button class="menu-btn locked" data-lock="themePin" onclick="showThemes()"><img class="menu-ic" src="UI/ICON/PALITRA.webp" alt=""> Темы</button>
             </div>
 
             <div class="lang-switcher" id="lang-switcher">
@@ -507,6 +508,52 @@
 
     </div>
 
+
+
+    <!-- Темы оформления -->
+    <div id="theme-screen" class="screen hidden">
+
+        <div class="panel">
+
+            <div class="frame-overlay"></div>
+
+            <div class="game-header">
+
+                <button class="back-btn" onclick="backToMenu()"><img class="ico-png" src="UI/ICON/STRELA_LEVO.webp" alt=""> Назад</button>
+                <h2>ТЕМЫ</h2>
+            </div>
+
+            <p class="theme-sublabel">ОФОРМЛЕНИЕ ИГРЫ</p>
+
+            <div class="theme-grid">
+
+                <button class="theme-card active" type="button" data-theme="plush" onclick="selectTheme('plush')">
+
+                    <span class="theme-info">
+                        <span class="theme-title">PLUSH</span>
+                        <span class="theme-desc">Мягкий фиолетовый стиль</span>
+                    </span>
+
+                    <span class="theme-badge">&#10003; Активна</span>
+                </button>
+
+                <button class="theme-card" type="button" data-theme="christmas" onclick="selectTheme('christmas')">
+
+                    <span class="theme-info">
+                        <span class="theme-title">CHRISTMAS</span>
+                        <span class="theme-desc">Праздничная тема</span>
+                    </span>
+
+                    <span class="theme-badge">Выбрать</span>
+                </button>
+
+            </div>
+
+            <p class="theme-feedback" id="theme-feedback">Активная тема: PLUSH</p>
+
+        </div>
+
+    </div>
 
 
     <!-- Экран выбора режима новой игры -->
@@ -1455,7 +1502,7 @@
     (function () {
         var PHONE_W = 420, MIN_W = 560;
         if (window.self !== window.top || (window.innerWidth <= MIN_W && !/[?&#]tgmock=1([&#]|$)/.test(location.search + location.hash))) {
-            document.write('<script src="script.js?v=20261304"><\/script>');
+            document.write('<script src="script.js?v=20261314"><\/script>');
             return;
         }
         document.documentElement.style.setProperty('phone-w', PHONE_W + 'px');

@@ -994,13 +994,14 @@ const CloudSync = (() => {
 // Кампания: уроки → первая игра → карточки → продвинутое → свобода.
 // После FREE_WORDS всё открыто. Поля: lessons / words — порог из них должен быть выполнен.
 const FREE_WORDS = 200;
+let themesUnlocked = false; // не сохраняется: код вводится заново при каждой загрузке
 const PROGRESSION = {
     input:     { name: "Ввод слов",          lessons: 3, words: 0,   label: "Пройди 3 урока" },
     quiz:      { name: "5 к 1",              lessons: 3, words: 0,   label: "Пройди 3 урока" },
     cards:     { name: "Собери предложение", words: 20,              label: "Выучи 20 слов" },
     listening: { name: "Услышь слово",       words: 40,              label: "Выучи 40 слов" },
     stats:     { name: "Статистика",         words: 60,              label: "Выучи 60 слов" },
-    themes:    { name: "Темы",               words: 80,              label: "Выучи 80 слов" },
+    themePin:  { name: "Темы",               words: 80,              label: "Нужен код доступа" },
     ownWords:  { name: "Мои слова",          words: 80,              label: "Выучи 80 слов" },
     speed:     { name: "Скоростной режим",   words: 100,             label: "Выучи 100 слов" }
 };
@@ -1018,6 +1019,8 @@ function completedLessonCount() {
 }
 
 function isFeatureUnlocked(id) {
+    // Темы открываются ТОЛЬКО кодом доступа, независимо от прогресса.
+    if (id === "themePin") return !!themesUnlocked;
     if (state.learnedWords.length >= FREE_WORDS) return true;
     const need = PROGRESSION[id];
     if (!need) return true;
@@ -1249,6 +1252,8 @@ document.addEventListener("click", (e) => {
     if (currentScreen !== "main-menu" && !locked.closest("#mode-screen")) return;
     e.preventDefault();
     e.stopPropagation();
+    // Темы открываются кодом с клавиатуры — просто подсказываем это.
+    if (locked.getAttribute("data-lock") === "themePin") { showInfoToast("Введите код доступа с клавиатуры"); return; }
     showInfoToast(locked.getAttribute("data-lock-hint") || "Раскроется позже");
 }, true);
 
@@ -2258,7 +2263,11 @@ function updateCategoryTag() {
 }
 
 function newGame() {
-    if (state.playMode === "pairs") { pairsResetGame(); state.roundWords = PAIRS_ROUNDS * PAIRS_PER_ROUND; }
+    // Количество слов для этого заезда. Раньше «Пары карт» писали 18 прямо в
+    // state.roundWords, и это значение оставалось во всех следующих играх —
+    // поэтому счётчик показывал 1/18 вместо настроенного пользователем числа.
+    let roundWords = state.roundWords;
+    if (state.playMode === "pairs") { pairsResetGame(); roundWords = PAIRS_ROUNDS * PAIRS_PER_ROUND; }
     state.roundCorrect = 0;
     state.roundTotal = 0;
     state.lives = MAX_LIVES;
@@ -2326,8 +2335,8 @@ function newGame() {
         return;
     }
 
-    if (state.roundWords > 0) {
-        words = words.slice(0, state.roundWords);
+    if (roundWords > 0) {
+        words = words.slice(0, roundWords);
     }
 
     // Стык двух раундов: новый раунд не начинается тем же словом/предложением,
@@ -5659,10 +5668,63 @@ function testSound() {
     }
 }
 
+// Код доступа к темам: как у скрытого радио — набор цифр с клавиатуры.
+// Хранится XOR-маской (^7), в открытом виде цифры в исходнике отсутствуют.
+(function () {
+    let buf = "";
+    let last = 0;
+    const _rk = 7;
+    const _rs = "526766";
+    const _rt = _rs.replace(/./g, ch => String.fromCharCode(ch.charCodeAt(0) ^ _rk));
+    document.addEventListener("keydown", function (e) {
+        const t = e.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key.length !== 1 || !/[0-9]/.test(e.key)) { buf = ""; return; }
+        const now = Date.now();
+        if (now - last > 1200) buf = "";
+        last = now;
+        buf = (buf + e.key).slice(-8);
+        if (buf.endsWith(_rt)) {
+            buf = "";
+            if (!themesUnlocked) {
+                themesUnlocked = true;
+                saveData();
+                if (typeof applyMenuProgression === "function") applyMenuProgression();
+                pushToast("🔓", "Код принят", "Темы открыты");
+                if (typeof Sound !== "undefined" && Sound.correct) Sound.correct();
+            }
+        }
+    });
+})();
+
+function renderThemeCards() {
+    document.querySelectorAll("#theme-screen .theme-card").forEach(function (card) {
+        const on = card.getAttribute("data-theme") === state.theme;
+        card.classList.toggle("selected", on);
+        card.classList.toggle("active", on);
+        const badge = card.querySelector(".theme-badge");
+        if (badge) badge.textContent = on ? "\u2713 Активна" : "Выбрать";
+    });
+}
+
+function showThemes() {
+    if (!themesUnlocked) { showInfoToast("Темы: введите код доступа"); return; }
+    renderThemeCards();
+    showScreen("theme-screen");
+}
+
+function selectTheme(id) {
+    applyTheme(id);
+    renderThemeCards();
+    const f = document.getElementById("theme-feedback");
+    if (f) f.textContent = "Активная тема: " + state.theme.toUpperCase();
+    if (typeof Sound !== "undefined" && Sound.correct) Sound.correct();
+}
+
 function applyTheme(id) {
-    // Только PLUSH: остальные темы отключены
-    id = "plush";
-    state.theme = id;
+    const allowed = (id === "christmas") ? "christmas" : "plush";
+    state.theme = allowed;
     document.body.dataset.theme = state.theme;
     saveData();
 }
@@ -8972,6 +9034,8 @@ function wsStartRound() {
 function wsBuildGrid() {
     wsGrid = [];
     for (let r = 0; r < wsRows; r++) wsGrid.push(new Array(WS_COLS).fill(""));
+    // Все 8 направлений (включая диагонали и обратный порядок). Слово
+    // гарантированно спавнится thanks systematic fallback below.
     const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
     function wsCanPlace(word, r, c, d) {
         const er = r + d[0] * (word.length - 1);
