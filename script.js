@@ -5722,11 +5722,45 @@ function selectTheme(id) {
     if (typeof Sound !== "undefined" && Sound.correct) Sound.correct();
 }
 
-function applyTheme(id) {
+let themeSwapTimer = null;
+let pendingTheme = null;
+function applyTheme(id, silent) {
     const allowed = (id === "christmas") ? "christmas" : "plush";
     state.theme = allowed;
-    document.body.dataset.theme = state.theme;
+    // Вся вёрстка завязана на data-theme="plush", поэтому сам data-theme
+    // НЕ меняем — иначе сбрасываются все plush-стили. Новогодний арт рамки
+    // включается отдельным атрибутом data-skin.
+    document.body.dataset.theme = "plush";
     saveData();
+    // Спам тапов: пока идёт анимация, запоминаем последний выбор и Playing
+    // проигрываем его сразу после завершения текущей — анимация не обрывается.
+    if (document.body.classList.contains("theme-switching") && !silent) {
+        pendingTheme = allowed;
+        return;
+    }
+    const changed = document.body.dataset.skin && document.body.dataset.skin !== allowed;
+    if (themeSwapTimer) { clearTimeout(themeSwapTimer); themeSwapTimer = null; }
+    // При запуске/первом применении — без анимации. При смене — кроссфейд.
+    if (!changed || silent) {
+        document.body.dataset.skin = allowed;
+        document.body.classList.remove("theme-switching");
+        return;
+    }
+    document.body.classList.add("theme-switching");
+    themeSwapTimer = setTimeout(function () {
+        document.body.dataset.skin = allowed;
+        themeSwapTimer = setTimeout(function () {
+            document.body.classList.remove("theme-switching");
+            themeSwapTimer = null;
+            if (pendingTheme && pendingTheme !== document.body.dataset.skin) {
+                const next = pendingTheme;
+                pendingTheme = null;
+                applyTheme(next);
+            } else {
+                pendingTheme = null;
+            }
+        }, 440);
+    }, 190);
 }
 
 const REWARD_ICONS = { theme: "🎨", back: "🃏", wordbg: "🎨" };
@@ -8105,7 +8139,7 @@ function restartLessonsTest() {
 
     refreshUserWords();
 
-    applyTheme("plush");
+    applyTheme(state.theme || "plush", true);
     document.body.dataset.back = "b12";
     document.body.dataset.wordbg = "w1";
     initRadioStations();

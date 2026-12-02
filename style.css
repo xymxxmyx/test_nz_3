@@ -12646,12 +12646,32 @@ body.tg-mini-app[data-theme="plush"] #game-screen:has(#search-area:not(.hidden))
 #theme-screen .theme-card.active {
     filter: drop-shadow(0 0 calc(10px * var(--ui-fit, 1)) rgba(255, 215, 154, 0.5));
 }
-/* Тема Christmas: новогодняя рамка вместо основной. */
-body[data-theme="christmas"] #top-frame {
+/* Тема Christmas: новогодняя рамка вместо основной. rest вёрстки остаётся
+   plush — переключаем только арт рамки отдельным атрибутом data-skin. */
+body[data-skin="christmas"] #top-frame,
+body[data-skin="christmas"] .frame-overlay {
     background: url("UI/theme/NY/Ramka.webp") no-repeat center / 100% 100% !important;
 }
-body[data-theme="christmas"] .frame-overlay {
-    background: url("UI/theme/NY/Ramka.webp") no-repeat center / 100% 100% !important;
+/* Плавная смена темы: рамка мягко гаснет и проявляется с новым артом. */
+@keyframes themeFrameSwap {
+    0%   { opacity: 1; }
+    45%  { opacity: 0; }
+    55%  { opacity: 0; }
+    100% { opacity: 1; }
+}
+body.theme-switching #top-frame,
+body.theme-switching .frame-overlay {
+    animation: themeFrameSwap 0.42s ease-in-out !important;
+}
+/* Лёгкое затемнение контента на момент подмены арта. */
+@keyframes themeContentSwap {
+    0%   { opacity: 1; }
+    45%  { opacity: 0.72; }
+    55%  { opacity: 0.72; }
+    100% { opacity: 1; }
+}
+body.theme-switching .screen.active .panel {
+    animation: themeContentSwap 0.42s ease-in-out !important;
 }
 /* Подсвечиваем выбранную карточку темы. */
 #theme-screen .theme-card.selected {
