@@ -1813,6 +1813,12 @@ function showScreen(screenId) {
     screen.classList.remove("hidden");
     screen.classList.add("active");
     if (screenId === "game-screen") nzWarmGameAssets();
+    // Прогрев заранее, за экран до игры: пока игрок выбирает режим/уровень,
+    // арты уже лежат в кэше (в боте это экономит заметное время на старте раунда).
+    else if (screenId === "mode-screen" || screenId === "submode-screen" || screenId === "level-screen" || screenId === "category-screen") {
+        if (window.requestIdleCallback) requestIdleCallback(nzWarmGameAssets, { timeout: 1500 });
+        else setTimeout(nzWarmGameAssets, 300);
+    }
 }
 
 // Если картинка не пришла с первого раза — повторяем один раз с другим URL.
@@ -1826,18 +1832,28 @@ window.addEventListener('error', function (e) {
 }, true);
 
 function nzWarmGameAssets() {
+    // Один прогрев на путь: повторные вызовы (меню -> уровень -> игра) бесплатны.
+    if (!window.__nzWarmed) window.__nzWarmed = Object.create(null);
     const paths = [
         "UI/Baner_Slovar_fit.webp",
         "UI/Baner_Slovar_fit-!.webp?v=slov1",
         "UI/Vipad_osnova.webp",
-        "UI/Pole.webp"
+        "UI/Pole.webp",
+        "UI/KARTA_clean.webp",
+        "UI/KARTA_obratka_clean.webp",
+        "UI/KARTA.webp",
+        "UI/Serdce_aktiv.webp",
+        "UI/Serdce_seroe.webp",
+        "UI/ICON/ROMB.webp",
+        "UI/extracted/bottom_trim.webp",
+        "UI/extracted/activ_bottom.webp"
     ];
     paths.forEach(function (p) {
+        if (window.__nzWarmed[p]) return;
+        window.__nzWarmed[p] = 1;
         const im = new Image();
         im.onerror = function () {
-            if (im.dataset.nzRetried) return;
-            im.dataset.nzRetried = '1';
-            im.src = p + (p.indexOf('?') >= 0 ? '&' : '?') + 'nzwarm=1';
+            delete window.__nzWarmed[p];
         };
         im.src = p;
     });
