@@ -1816,47 +1816,6 @@ body[data-theme="plush"] .uw-search-box input[type="text"]::placeholder {
 .theme-list {
     text-align: left;
 }
-.theme-btn {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    margin-bottom: 12px;
-    padding: 14px;
-    font-family: 'Nihon Zeno Plush', sans-serif;
-    font-size: 11px;
-    text-align: left;
-    cursor: pointer;
-    background: rgba(0, 0, 0, 0.3);
-    border: 3px solid #7a5a6a;
-    color: #fff;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-.theme-btn:hover {
-    border-color: #ffb7c5;
-    box-shadow: 0 0 12px rgba(255, 183, 197, 0.4);
-}
-.theme-btn.active {
-    border-color: #ffb7c5;
-    box-shadow: 0 0 0 2px #ffb7c5, 0 0 14px rgba(255, 183, 197, 0.5);
-}
-.theme-swatch {
-    flex: 0 0 auto;
-    width: 26px;
-    height: 26px;
-    border: 3px solid #3a2a4a;
-    background: var(--swatch);
-    box-shadow: 3px 3px 0 #1a0a1e;
-}
-.theme-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-.theme-name {
-    font-size: 11px;
-    color: #ff9aa2;
-}
 .theme-desc {
     font-size: 8px;
     color: #b8a0b0;
@@ -2837,12 +2796,6 @@ body #level-screen .cards-dir-row .mode-pick.selected:active {
     border-color: #4ade80;
     background: rgba(74, 222, 128, 0.1);
 }
-.theme-btn.locked, .card-pick.locked {
-    opacity: 0.5;
-    border-style: dashed;
-    filter: grayscale(0.7);
-    cursor: not-allowed;
-}
 .card-pick-req {
     font-size: 10px;
     color: #9a7a8a;
@@ -2865,8 +2818,7 @@ body #level-screen .cards-dir-row .mode-pick.selected:active {
 #lesson-screen.active,
 #lesson-test-screen.active,
 #game-screen.active,
-#settings-screen.active,
-#card-screen.active {
+#settings-screen.active {
     align-items: flex-start;
     overflow-y: auto;
     max-height: calc(var(--app-vh, 100svh) - var(--frame-t-px, 24px) - var(--topbar-h, 36px) - var(--frame-b-px, 24px) - 18px);
@@ -5773,14 +5725,6 @@ body[data-theme="plush"] .radio-volume::-webkit-slider-thumb {
 }
 
 /* Р СћР ВµР СРЎвЂ№-РЎРѓР ВµР В»Р ВµР С”РЎвЂљР С•РЎР‚ */
-body[data-theme="plush"] .theme-btn {
-    border-color: rgba(168, 102, 255, 0.55);
-}
-body[data-theme="plush"] .theme-btn.active {
-    border-color: #d9a6ff;
-    background: rgba(60, 26, 100, 0.55);
-    box-shadow: 0 0 18px rgba(217, 166, 255, 0.4);
-}
 
 /* Р РЋР В»Р С•Р Р†Р В°РЎР‚РЎРЉ/РЎРѓР С—Р С‘РЎРѓР С”Р С‘ */
 body[data-theme="plush"] .dict-word {
@@ -6079,8 +6023,7 @@ body #main-menu .stats-box .stat-label {
     object-fit: contain;
     vertical-align: -0.3em;
 }
-.reward-icon .lock-ic,
-.theme-swatch .lock-ic {
+.reward-icon .lock-ic {
     width: 3em;
     height: 3em;
     vertical-align: middle;
@@ -11781,8 +11724,7 @@ body.tg-mini-app #lessons-screen.active,
 body.tg-mini-app #lesson-screen.active,
 body.tg-mini-app #lesson-test-screen.active,
 body.tg-mini-app #game-screen.active,
-body.tg-mini-app #settings-screen.active,
-body.tg-mini-app #card-screen.active {
+body.tg-mini-app #settings-screen.active {
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -11792,8 +11734,7 @@ body.tg-mini-app #lessons-screen.active::-webkit-scrollbar,
 body.tg-mini-app #lesson-screen.active::-webkit-scrollbar,
 body.tg-mini-app #lesson-test-screen.active::-webkit-scrollbar,
 body.tg-mini-app #game-screen.active::-webkit-scrollbar,
-body.tg-mini-app #settings-screen.active::-webkit-scrollbar,
-body.tg-mini-app #card-screen.active::-webkit-scrollbar {
+body.tg-mini-app #settings-screen.active::-webkit-scrollbar {
     width: 0;
     height: 0;
     display: none;

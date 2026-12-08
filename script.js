@@ -9307,13 +9307,6 @@ function wsSelectionString(a, b) {
     return s;
 }
 
-function wsResetSelection() {
-    wsFirst = null; wsLast = null;
-    const fb = document.getElementById("ws-feedback");
-    if (fb) { fb.textContent = ""; fb.className = "feedback"; }
-    wsRender();
-}
-
 function wsSwapDeck() {
     if (currentScreen !== "game-screen") return;
     const cells = [...document.querySelectorAll("#ws-grid .ws-cell")];

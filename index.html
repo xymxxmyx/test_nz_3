@@ -8,6 +8,11 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
+    <!-- CSP: единственный внешний скрипт — telegram-web-app.js; остальное своё.
+         'unsafe-inline' нужен из-за inline-обработчиков в разметке. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: https://live.lofiradio.ru https://radiorecord.hostingradio.ru; connect-src 'self' https://telegram.org https://lofiradio.ru https://live.lofiradio.ru https://radiorecord.hostingradio.ru https://api.codetabs.com https://api.allorigins.win https://corsproxy.io https://cors.eu.org https://thingproxy.freeboard.io; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
     <script>
     /* Локальный эмулятор телефона/Telegram — включается только через ?tgmock=1.
        В обычной странице ничего не меняет и на live никак не проявляется. */
@@ -17,14 +22,18 @@
       var W = window.Telegram || (window.Telegram = {});
       window.addEventListener('message', function (e) {
         if (!e.data || e.data.type !== 'nz-phone-resize') return;
-        window.__nzPhoneCustom = { w: e.data.w, h: e.data.h };
         var f = document.getElementById('phone-frame');
-        if (f) {
-          f.style.width = e.data.w + 'px';
-          f.style.height = e.data.h + 'px';
-          f.style.left = Math.max(0, Math.round((window.innerWidth - e.data.w) / 2)) + 'px';
-        }
-        document.documentElement.style.setProperty('phone-w', e.data.w + 'px');
+        // Размер принимаем только от собственного iframe телефона и с этого же origin.
+        if (!f || e.origin !== location.origin || e.source !== f.contentWindow) return;
+        var w = Math.round(Number(e.data.w)), h = Math.round(Number(e.data.h));
+        if (!isFinite(w) || !isFinite(h)) return;
+        w = Math.min(1200, Math.max(200, w));
+        h = Math.min(2000, Math.max(300, h));
+        window.__nzPhoneCustom = { w: w, h: h };
+        f.style.width = w + 'px';
+        f.style.height = h + 'px';
+        f.style.left = Math.max(0, Math.round((window.innerWidth - w) / 2)) + 'px';
+        document.documentElement.style.setProperty('--phone-w', w + 'px');
       });
       W.WebApp = {
         platform: 'android',
@@ -197,7 +206,7 @@
             var w = nothingMode ? 412 : 420;
             var h = nothingMode ? 915 : baseH;
             sizeBtn.textContent = nothingMode ? '📱 Обычный' : '📱 Nothing 1';
-            try { window.parent.postMessage({ type: 'nz-phone-resize', w: w, h: h }, '*'); } catch (e) {}
+            try { window.parent.postMessage({ type: 'nz-phone-resize', w: w, h: h }, location.origin); } catch (e) {}
           };
           bar.appendChild(sizeBtn);
           document.body.appendChild(bar);
@@ -207,7 +216,7 @@
     })();
     </script>
 
-    <link rel="stylesheet" href="style.css?v=20261509">
+    <link rel="stylesheet" href="style.css?v=20261510">
 
     <!-- Шрифты с высоким приоритетом: иначе текст мигает системным шрифтом. -->
     <link rel="preload" as="font" type="font/ttf" href="UI/NihonZenoPlush-Regular.ttf" crossorigin fetchpriority="high">
@@ -239,7 +248,6 @@
         }
         if (document.body) drawFrame();
         else document.addEventListener('DOMContentLoaded', drawFrame);
-        setInterval(drawFrame, 120);
         window.addEventListener('resize', drawFrame);
     }
     </script>
@@ -493,7 +501,6 @@
                 <button class="menu-btn" onclick="showUserWords()" data-lock="ownWords"><img class="menu-ic" src="UI/extracted/my word icon.webp" alt=""> Мои слова</button>
                 <button class="menu-btn" onclick="showLessonsMenu()"><img class="menu-ic" src="UI/extracted/lessons icon.webp" alt=""> Уроки</button>
                 <button class="menu-btn" onclick="showProgress()"><img class="menu-ic" src="UI/extracted/progress icon.webp" alt=""> Прогресс</button>
-                <!-- <button class="menu-btn" onclick="showProgress()"><img class="menu-ic" src="UI/extracted/progress icon.webp" alt=""> Прогресс</button> -->
                 <button class="menu-btn" onclick="showSettings()"><img class="menu-ic" src="UI/extracted/settings icon.webp" alt=""> Настройки</button>
                 <button class="menu-btn locked" data-lock="themePin" onclick="showThemes()"><img class="menu-ic" src="UI/ICON/PALITRA.webp" alt=""> Темы</button>
             </div>
@@ -1190,8 +1197,6 @@
                 <div class="level-next" id="level-next">До следующего уровня: 100 XP</div>
             </div>
 
-            <!-- <h3 class="card-pick-title">Награды уровней</h3>
-            <div class="reward-grid" id="reward-grid"></div> -->
 
             <div class="progress-tabs">
                 <button class="progress-tab is-active" type="button" onclick="switchProgressTab('daily')">Дейлики</button>
@@ -1502,10 +1507,10 @@
     (function () {
         var PHONE_W = 420, MIN_W = 560;
         if (window.self !== window.top || (window.innerWidth <= MIN_W && !/[?&#]tgmock=1([&#]|$)/.test(location.search + location.hash))) {
-            document.write('<script src="script.js?v=20261318"><\/script>');
+            document.write('<script src="script.js?v=20261319"><\/script>');
             return;
         }
-        document.documentElement.style.setProperty('phone-w', PHONE_W + 'px');
+        document.documentElement.style.setProperty('--phone-w', PHONE_W + 'px');
         var f = document.createElement('iframe');
         f.id = 'phone-frame';
         f.title = 'Nihon & Zeno';

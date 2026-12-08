@@ -1,5 +1,5 @@
 /* NZ asset cache — версия привязана к версии CSS в index.html. */
-const CACHE = 'nz-assets-20261233';
+const CACHE = 'nz-assets-20261510';
 const CRITICAL = [
   'UI/BG_PIC_STR.webp?v=bgstr2',
   'UI/main-frame-v3.webp?v=frame5'
@@ -8,7 +8,8 @@ const CRITICAL = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(CRITICAL).catch(() => {}))
+      // по одному: один отсутствующий файл не срывает весь precache
+      .then((c) => Promise.all(CRITICAL.map((u) => c.add(u).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });

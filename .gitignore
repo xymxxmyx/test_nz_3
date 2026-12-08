@@ -1,0 +1,10 @@
+# Локальные артефакты и дев-инструменты: не публиковать на GitHub Pages
+edit.html
+push_out*.txt
+userwords/
+_backup_*/
+*.7z
+*.log
+server.ps1
+run.bat
+run_cpu.bat

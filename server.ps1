@@ -17,8 +17,15 @@ function Send-Json($res, $obj, [int]$Code = 200) {
     $res.Close()
 }
 function Read-JsonBody($req) {
+    # Ограничиваем тело запроса, чтобы нельзя было забить память большим POST.
+    $max = 65536
+    if ($req.ContentLength64 -gt $max) { throw "body too large" }
     $ms = New-Object System.IO.MemoryStream
-    $req.InputStream.CopyTo($ms)
+    $buf = New-Object byte[] 8192
+    while (($n = $req.InputStream.Read($buf, 0, $buf.Length)) -gt 0) {
+        $ms.Write($buf, 0, $n)
+        if ($ms.Length -gt $max) { throw "body too large" }
+    }
     $bytes = $ms.ToArray()
     $text = [System.Text.Encoding]::UTF8.GetString($bytes)
     $text | ConvertFrom-Json
@@ -55,6 +62,15 @@ while ($Http.IsListening) {
 
         # Пользовательский словарь: GET — список, POST — добавить/изменить, DELETE ?en= — удалить
         if ($rel -eq "__userwords") {
+            # Только same-origin: сторонняя страница не должна менять словарь.
+            $origin = $req.Headers["Origin"]
+            if ($origin) {
+                $ou = $null
+                try { $ou = [Uri]$origin } catch {}
+                if (-not $ou -or $ou.Authority -ne $req.Headers["Host"]) {
+                    $res.StatusCode = 403; $res.Close(); continue
+                }
+            }
             $method = $req.HttpMethod
             if ($method -eq "GET") { $list = @(Get-UserWords $Root); Send-Json $res $list; continue }
             if ($method -eq "POST") {
@@ -92,6 +108,11 @@ while ($Http.IsListening) {
             continue
         }
 
+        # Запрещаем dotfiles (.git, .env и т.п.) и выход за корень.
+        $hasDot = $false
+        foreach ($seg in ($rel -split '/')) { if ($seg -eq '..' -or $seg.StartsWith('.')) { $hasDot = $true; break } }
+        if ($hasDot) { $res.StatusCode = 403; $res.Close(); continue }
+        if ($req.HttpMethod -ne "GET" -and $req.HttpMethod -ne "HEAD") { $res.StatusCode = 405; $res.Close(); continue }
         $full = [System.IO.Path]::GetFullPath((Join-Path $Root $rel))
         $fullRoot = [System.IO.Path]::GetFullPath($Root)
         # Строго внутри корня: добавляем разделитель, чтобы "NZ2" не прошёл проверку как "NZ"
@@ -107,20 +128,28 @@ while ($Http.IsListening) {
             ".jpg"  { "image/jpeg" }
             ".gif"  { "image/gif" }
             ".svg"  { "image/svg+xml" }
+            ".webp" { "image/webp" }
             ".ico"  { "image/x-icon" }
             ".woff2"{ "font/woff2" }
             ".ttf"  { "font/ttf" }
             ".otf"  { "font/otf" }
+            ".json" { "application/json; charset=utf-8" }
+            ".mp3"  { "audio/mpeg" }
+            ".mp4"  { "video/mp4" }
+            ".webm" { "video/webm" }
+            ".woff" { "font/woff" }
+            ".txt"  { "text/plain; charset=utf-8" }
             default { "application/octet-stream" }
         }
         $res.ContentType = $mime
+        $res.AddHeader("X-Content-Type-Options", "nosniff")
         if ($ext -eq ".html") {
             $res.AddHeader("Cache-Control", "no-cache, no-store, must-revalidate")
             $res.AddHeader("Pragma", "no-cache")
             $res.AddHeader("Expires", "0")
         }
         $res.ContentLength64 = $bytes.Length
-        $res.OutputStream.Write($bytes, 0, $bytes.Length)
+        if ($req.HttpMethod -ne "HEAD") { $res.OutputStream.Write($bytes, 0, $bytes.Length) }
         $res.Close()
     } catch {
         try { $res.StatusCode = 500; $res.Close() } catch {}
