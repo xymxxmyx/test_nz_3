@@ -1676,7 +1676,7 @@ let dictBuildToken = 0;
             "display:block;top:" + st.y + "px;left:" + st.x + "px;" +
             "width:" + Math.round(st.w / k) + "px;height:" + Math.round(st.h / k) + "px;" +
             "transform-origin:top left;transform:scale(" + k + ");" +
-            "background:url(\"UI/main-frame-v3.webp?v=frame5\") no-repeat center / 100% 100%;";
+            "background:url(\"UI/main-frame-v3.webp?v=frame6\") no-repeat center / 100% 100%;";
     }
 
     function pin(screenId) {
@@ -1707,7 +1707,7 @@ document.documentElement.style.setProperty('--ui-scale', String(k));
                 "display:block;top:" + st.y + "px;left:" + st.x + "px;" +
                 "width:" + Math.round(bx / k) + "px;height:" + Math.round(by / k) + "px;" +
                 "transform-origin:top left;transform:scale(" + k + ");" +
-                "background:url(\"UI/main-frame-v3.webp?v=frame5\") no-repeat center / 100% 100%;";
+                "background:url(\"UI/main-frame-v3.webp?v=frame6\") no-repeat center / 100% 100%;";
             return;
         }
         const screen = document.getElementById(screenId);
@@ -8075,7 +8075,7 @@ function restartLessonsTest() {
         };
         let criticalLeft = 2, videoStarted = false;
         const kick = () => { if (videoStarted) return; videoStarted = true; startVideo(); };
-        ["UI/BG_PIC_STR.webp?v=bgstr2", "UI/main-frame-v3.webp?v=frame5"].forEach((p) => {
+        ["UI/BG_PIC_STR.webp?v=bgstr3", "UI/main-frame-v3.webp?v=frame6"].forEach((p) => {
             const im = new Image();
             im.onload = im.onerror = () => { if (--criticalLeft <= 0) kick(); };
             im.src = p;

@@ -1,8 +1,8 @@
 /* NZ asset cache — версия привязана к версии CSS в index.html. */
 const CACHE = 'nz-assets-20261510';
 const CRITICAL = [
-  'UI/BG_PIC_STR.webp?v=bgstr2',
-  'UI/main-frame-v3.webp?v=frame5'
+  'UI/BG_PIC_STR.webp?v=bgstr3',
+  'UI/main-frame-v3.webp?v=frame6'
 ];
 
 self.addEventListener('install', (e) => {

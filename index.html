@@ -216,14 +216,14 @@
     })();
     </script>
 
-    <link rel="stylesheet" href="style.css?v=20261510">
+    <link rel="stylesheet" href="style.css?v=20261511">
 
     <!-- Шрифты с высоким приоритетом: иначе текст мигает системным шрифтом. -->
-    <link rel="preload" as="font" type="font/ttf" href="UI/NihonZenoPlush-Regular.ttf" crossorigin fetchpriority="high">
-    <link rel="preload" as="font" type="font/ttf" href="UI/NihonZenoPlush-ExtraBold.ttf" crossorigin fetchpriority="high">
+    <link rel="preload" as="font" type="font/woff2" href="UI/NihonZenoPlush-Regular.woff2" crossorigin fetchpriority="high">
+    <link rel="preload" as="font" type="font/woff2" href="UI/NihonZenoPlush-ExtraBold.woff2" crossorigin fetchpriority="high">
     <!-- Критичные арты — обычный приоритет, чтобы не отбирать полосу у шрифта. -->
-    <link rel="preload" as="image" href="UI/BG_PIC_STR.webp?v=bgstr2">
-    <link rel="preload" as="image" href="UI/main-frame-v3.webp?v=frame5">
+    <link rel="preload" as="image" href="UI/BG_PIC_STR.webp?v=bgstr3">
+    <link rel="preload" as="image" href="UI/main-frame-v3.webp?v=frame6">
 
     <script>
     /* Режим «только рамка» (?frameonly=1): рисуем одно кольцо по экрану,
@@ -244,7 +244,7 @@
                 'display:block;top:' + Math.round((window.innerHeight - by) / 2) + 'px;left:' + Math.round((window.innerWidth - bx) / 2) + 'px;' +
                 'width:' + Math.round(bx / k) + 'px;height:' + Math.round(by / k) + 'px;' +
                 'transform-origin:top left;transform:scale(' + k + ');' +
-                'background:url("UI/main-frame-v3.webp?v=frame5") no-repeat center / 100% 100%;';
+                'background:url("UI/main-frame-v3.webp?v=frame6") no-repeat center / 100% 100%;';
         }
         if (document.body) drawFrame();
         else document.addEventListener('DOMContentLoaded', drawFrame);
@@ -1389,113 +1389,59 @@
 
 
 
-    <script src="data/a1-a2/words/other.js?v=20260950"></script>
+    <script src="data/bundle.js?v=20261201"></script>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
-    <script src="data/a1-a2/words/adj.js?v=20260916"></script>
 
-    <script src="data/a1-a2/words/verb.js?v=20260916"></script>
 
-    <script src="data/a1-a2/words/adv.js?v=20260916"></script>
 
-    <script src="data/a1-a2/words/num.js?v=20260916"></script>
 
-    <script src="data/a1-a2/words/pro.js?v=20260916"></script>
 
-    <script src="data/a1-a2/words/prep.js?v=20260916"></script>
 
-    <script src="data/a1-a2/sentences/sentences.js?v=20261115"></script>
 
-    <script src="data/b1-b2/sentences/sentences.js?v=20261115"></script>
 
-    <script src="data/b1-b2/words/other.js?v=20260960"></script>
 
-    <script src="data/b1-b2/words/adj.js?v=20260960"></script>
 
-    <script src="data/b1-b2/words/verb.js?v=20260960"></script>
 
-    <script src="data/b1-b2/words/adv.js?v=20260960"></script>
 
-    <script src="data/b1-b2/words/num.js?v=20260960"></script>
 
-    <script src="data/b1-b2/words/pro.js?v=20260960"></script>
 
-    <script src="data/b1-b2/words/prep.js?v=20260960"></script>
 
-    <script src="data/lessons/a1-a2/lessons.js?v=20261115"></script>
 
-    <script src="data/ja/lessons/a1-a2/lessons.js?v=20261115"></script>
 
-    <script src="data/ja/lessons/b1-b2/lessons.js?v=20261115"></script>
-
-    <script src="data/lessons/a1-a2/tests/test-word-order.js?v=20261115"></script>
-
-    <script src="data/lessons/a1-a2/tests/test-to-be.js?v=20261115"></script>
-
-    <script src="data/lessons/a1-a2/tests/test-plural-articles.js?v=20261115"></script>
-
-    <script src="data/lessons/a1-a2/tests/test-pronouns.js?v=20261115"></script>
-
-    <script src="data/lessons/a1-a2/tests/test-can-must.js?v=20261115"></script>
-
-    <script src="data/lessons/a1-a2/tests/test-question-words.js?v=20261115"></script>
-
-    <script src="data/lessons/a1-a2/tests/test-present-continuous.js?v=20261115"></script>
-
-    <script src="data/lessons/a1-a2/tests/test-prepositions.js?v=20261115"></script>
-
-    <script src="data/lessons/b1-b2/lessons.js?v=20261115"></script>
-
-    <script src="data/lessons/b1-b2/tests/test-present-perfect.js?v=20261115"></script>
-
-    <script src="data/lessons/b1-b2/tests/test-past-continuous.js?v=20261115"></script>
-
-    <script src="data/lessons/b1-b2/tests/test-future-forms.js?v=20261115"></script>
-
-    <script src="data/lessons/b1-b2/tests/test-conditionals.js?v=20260941"></script>
-
-    <script src="data/lessons/b1-b2/tests/test-modal-deduction.js?v=20261115"></script>
-
-    <script src="data/lessons/b1-b2/tests/test-comparatives.js?v=20260941"></script>
-
-    <script src="data/lessons/b1-b2/tests/test-relative-clauses.js?v=20260941"></script>
-
-<script src="data/lessons/b1-b2/tests/test-reported-speech.js?v=20260941"></script>
-
-<script src="data/ja/tests/ja-tests-a1a2.js?v=20261116"></script>
-
-<script src="data/ja/tests/ja-tests-b1b2.js?v=20261116"></script>
-
-<script src="data/ja/a1-a2/words/other.js?v=20261024"></script>
-
-<script src="data/ja/a1-a2/words/adj.js?v=20261024"></script>
-
-<script src="data/ja/a1-a2/words/verb.js?v=20261024"></script>
-
-<script src="data/ja/a1-a2/words/adv.js?v=20261024"></script>
-
-<script src="data/ja/a1-a2/words/num.js?v=20261024"></script>
-
-<script src="data/ja/a1-a2/words/pro.js?v=20261024"></script>
-
-<script src="data/ja/a1-a2/words/prep.js?v=20261024"></script>
-
-<script src="data/ja/a1-a2/sentences/sentences.js?v=20261115"></script>
-
-<script src="data/ja/b1-b2/words/other.js?v=20261024"></script>
-
-<script src="data/ja/b1-b2/words/adj.js?v=20261024"></script>
-
-<script src="data/ja/b1-b2/words/verb.js?v=20261024"></script>
-
-<script src="data/ja/b1-b2/words/adv.js?v=20261024"></script>
-
-<script src="data/ja/b1-b2/words/num.js?v=20261024"></script>
-
-<script src="data/ja/b1-b2/words/pro.js?v=20261024"></script>
-
-<script src="data/ja/b1-b2/words/prep.js?v=20261024"></script>
-
-<script src="data/ja/b1-b2/sentences/sentences.js?v=20261115"></script>
 
     <!-- ПК-версия скрыта: на широком окне приложение открывается в телефонном
          фрейме 480px. Так мобильные медиазапросы (max-width: 700/540/400)
@@ -1507,7 +1453,7 @@
     (function () {
         var PHONE_W = 420, MIN_W = 560;
         if (window.self !== window.top || (window.innerWidth <= MIN_W && !/[?&#]tgmock=1([&#]|$)/.test(location.search + location.hash))) {
-            document.write('<script src="script.js?v=20261319"><\/script>');
+            document.write('<script src="script.js?v=20261320"><\/script>');
             return;
         }
         document.documentElement.style.setProperty('--phone-w', PHONE_W + 'px');
